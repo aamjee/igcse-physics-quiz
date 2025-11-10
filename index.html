@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IGCSE Physics Quiz</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #1a1a2e;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+  }
+  h1, h2 {
+    text-align: center;
+    color: #00ffff;
+  }
+  p { text-align: center; font-size: 1rem; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  th, td { border: 1px solid #00ffff; padding: 5px 10px; text-align: center; }
+  button { background: #00ffff; color: #000; padding: 10px 20px; border: none; border-radius: 12px; font-size: 1rem; cursor: pointer; margin: 10px 0; transition: 0.3s; }
+  button:hover { background: #00bcd4; }
+  .question-card { background: #162447; padding: 15px; margin: 15px 0; border-radius: 12px; box-shadow: 0px 4px 8px #000; }
+  input[type="text"] { width: 100%; padding: 8px; margin-top: 8px; border-radius: 8px; border: none; font-size: 1rem; }
+  .mcq-option { display: block; background: #0f3460; margin: 8px 0; padding: 10px; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+  .mcq-option:hover { background: #53354a; }
+  .correct { color: #00ff99; font-weight: bold; margin-top: 5px; }
+  .wrong { color: #ff5555; font-weight: bold; margin-top: 5px; }
+  #score { text-align: center; font-size: 1.5rem; margin-top: 15px; color: #00ff99; }
+</style>
+</head>
+<body>
+
+<div class="container" id="home">
+  <h1>IGCSE Physics Quiz</h1>
+  <p>Practice SI Units, Prefixes & Conversions! Click below to start.</p>
+
+  <h2>Prefix Table</h2>
+  <table>
+    <tr><th>Prefix</th><th>Symbol</th><th>Value</th><th>10^x</th></tr>
+    <tr><td>kilo</td><td>k</td><td>1,000</td><td>3</td></tr>
+    <tr><td>centi</td><td>c</td><td>0.01</td><td>-2</td></tr>
+    <tr><td>milli</td><td>m</td><td>0.001</td><td>-3</td></tr>
+    <tr><td>micro</td><td>µ</td><td>0.000001</td><td>-6</td></tr>
+    <tr><td>nano</td><td>n</td><td>0.000000001</td><td>-9</td></tr>
+    <tr><td>mega</td><td>M</td><td>1,000,000</td><td>6</td></tr>
+    <tr><td>giga</td><td>G</td><td>1,000,000,000</td><td>9</td></tr>
+  </table>
+
+  <h2>SI Base Units</h2>
+  <table>
+    <tr><th>Quantity</th><th>Unit</th><th>Symbol</th></tr>
+    <tr><td>Length</td><td>metre</td><td>m</td></tr>
+    <tr><td>Mass</td><td>kilogram</td><td>kg</td></tr>
+    <tr><td>Time</td><td>second</td><td>s</td></tr>
+    <tr><td>Current</td><td>ampere</td><td>A</td></tr>
+    <tr><td>Temperature</td><td>kelvin</td><td>K</td></tr>
+    <tr><td>Amount of substance</td><td>mole</td><td>mol</td></tr>
+    <tr><td>Luminous intensity</td><td>candela</td><td>cd</td></tr>
+  </table>
+
+  <button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<div class="container" id="quiz" style="display:none;">
+  <div id="questions"></div>
+  <button onclick="submitQuiz()">Submit Answers</button>
+  <div id="score"></div>
+  <button onclick="restartQuiz()" style="display:none;">Try Again</button>
+</div>
+
+<script>
+const siUnits = {
+  length: "m", mass: "kg", time: "s", current: "A",
+  temperature: "K", "amount of substance": "mol",
+  "luminous intensity": "cd", density: "kg/m^3",
+  force: "N", energy:"J", power:"W", pressure:"Pa",
+  charge:"C", potential:"V", resistance:"Ω", momentum:"kg·m/s"
+};
+
+const explanations = {
+  SI: "Check the SI base units table above; each quantity has one standard unit.",
+  PrefixConv: "You need to convert milligrams to kilograms to match SI units.",
+  PrefixApp: "Choose a prefix that makes the number manageable in SI units.",
+  UnitConv: "Convert all units to SI before calculating (e.g., grams to kg).",
+  MCQ: "Multiple choice: select the correct SI unit or prefix."
+};
+
+let questions = [];
+let answers = {};
+
+function startQuiz(){
+  document.getElementById('home').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  generateQuestions();
+  renderQuestions();
+}
+
+// Generate quiz questions with MCQs
+function generateQuestions(){
+  questions=[];
+  answers={};
+  const questionTypes=["SI","PrefixConv","PrefixApp","UnitConv","MCQ"];
+  for(let i=0;i<10;i++){
+    const type = questionTypes[Math.floor(Math.random()*questionTypes.length)];
+    if(type==="SI"){
+      const keys=Object.keys(siUnits);
+      const q=keys[Math.floor(Math.random()*keys.length)];
+      questions.push({type,q,question:`What is the SI unit for ${q}?`,answer:siUnits[q]});
+    } else if(type==="PrefixConv"){
+      questions.push({type,question:"1000 mg = 0.001 ?",answer:"kg"});
+    } else if(type==="PrefixApp"){
+      questions.push({type,question:"276000000 mm = ?",answer:"km"});
+    } else if(type==="UnitConv"){
+      questions.push({type,question:"Find momentum for 25 m/s and 50 g",answer:"1.25 kg·m/s"});
+    } else if(type==="MCQ"){
+      const mcqs=[
+        {question:"What is the SI unit of Force?", options:["kg·m/s","N","J","Pa"], answer:"N"},
+        {question:"Which prefix means 0.001?", options:["milli","centi","kilo","mega"], answer:"milli"},
+        {question:"What is the SI unit for Energy?", options:["W","J","Pa","N"], answer:"J"},
+        {question:"Which prefix means 1,000,000?", options:["micro","mega","kilo","nano"], answer:"mega"}
+      ];
+      questions.push(mcqs[Math.floor(Math.random()*mcqs.length)]);
+    }
+  }
+}
+
+function renderQuestions(){
+  const qDiv=document.getElementById('questions');
+  qDiv.innerHTML='';
+  questions.forEach((q,i)=>{
+    const div=document.createElement('div');
+    div.className='question-card';
+    div.innerHTML=`<b>Q${i+1}:</b> ${q.question}<br>`;
+    if(q.options){
+      q.options.forEach(opt=>{
+        const btn=document.createElement('button');
+        btn.className='mcq-option';
+        btn.innerText=opt;
+        btn.onclick=()=>{ 
+          answers[i]=opt; 
+          Array.from(div.querySelectorAll('.mcq-option')).forEach(b=>b.style.background='#0f3460'); 
+          btn.style.background='#00ffff';
+        };
+        div.appendChild(btn);
+      });
+    } else {
+      const input=document.createElement('input');
+      input.type='text';
+      input.placeholder='Type your answer...';
+      input.oninput=(e)=>{ answers[i]=e.target.value; };
+      div.appendChild(input);
+    }
+    const feedback = document.createElement('div');
+    feedback.id = `feedback${i}`;
+    div.appendChild(feedback);
+    qDiv.appendChild(div);
+  });
+}
+
+function submitQuiz(){
+  let score=0;
+  questions.forEach((q,i)=>{
+    const user=(answers[i]||'').toString().trim().toLowerCase().replace(/\s/g,'');
+    const correct=(q.answer||'').toString().toLowerCase().replace(/\s/g,'');
+    const feedback = document.getElementById(`feedback${i}`);
+    if(user===correct){
+      score++;
+      feedback.innerHTML=`<span class="correct">Correct ✅</span>`;
+    } else {
+      feedback.innerHTML=`<span class="wrong">Wrong ❌</span><br>
+      Correct answer: <b>${q.answer}</b><br>
+      Explanation: ${explanations[q.type]}`;
+    }
+  });
+  document.getElementById('score').innerHTML=`You scored ${score} / 10`;
+  document.querySelector('#quiz button[onclick="restartQuiz()"]').style.display='inline-block';
+}
+
+function restartQuiz(){
+  generateQuestions();
+  renderQuestions();
+  document.getElementById('score').innerHTML='';
+  document.querySelector('#quiz button[onclick="restartQuiz()"]').style.display='none';
+}
+</script>
+
+</body>
+</html>
